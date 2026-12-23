@@ -1,0 +1,106 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+int * make_arr(FILE*f,int *len);
+int * make_arr(FILE*f,int *len)
+{
+    int fst,scd,thd, current,i = 0;
+    int *arr1;
+    int *arr;
+    if (fscanf(f,"%d",&fst)!=1)
+    {
+        return NULL;
+    }
+    if (fscanf(f,"%d",&scd)!=1)
+    {
+        return NULL;
+    }
+    if (fscanf(f,"%d",&thd)!=1)
+    {
+        return NULL;
+    }
+    arr1 = (int*)malloc(3* sizeof(int));
+    arr = (int*)malloc(thd * sizeof(int));
+    arr1[0] = fst;
+    arr1[1] = scd;
+    arr1[2] = thd;
+    *len = thd;
+    while (fscanf(f,"%d",&current)==1)
+    {
+        arr[i] = current;
+        i++;
+    }
+    return arr;
+}
+int  cmp(const void * a, const void* b);
+int  cmp(const void * a, const void* b)
+{
+    if (*(const int*)a > *(const int*)b) return 1;
+    if (*(const int*)a < *(const int*)b) return -1;
+    return 0;
+}
+int *  sort_arr(int len, int *arr,const int *arr1);
+int *  sort_arr(int len, int *arr,const int *arr1)
+{
+    int *arr2, capacity = 2, m,nm i= 0;
+    m = arr1[0];
+    n = arr1[1];
+    arr2 = (int *)malloc(capacity*sizeof(int));
+    while ( i <len)
+    {   
+        int p = 0, k =i;
+        while (i < len  && arr[i] % m == n )
+        {
+            p++;
+            if (p>= capacity)
+            {
+                capacity *=2;
+                arr2 = (int*)realloc(arr2,capacity*sizeof(int));
+            }
+            arr2[p-1] = arr[i];
+            i++;
+        }
+        if (p>1)
+        {
+            qsort(arr2,p,sizeof(int),cmp);
+        }
+        for ( int w = 0 ; w <p;w++)
+        {
+            arr[k] = arr2[w];
+            k++;
+        }
+    }
+    free(arr2);
+    return arr;
+}
+
+int main(void)
+{   
+    int *arr =NULL;
+    int *arr1 = NULL;
+    int len= 0;
+    FILE*f = fopen("input.txt","r");
+    if (f == NULL)
+    {
+        return -1;
+    }
+    FILE *q = fopen("output.txt","w");
+    if (q == NULL)
+    {
+        return -1;
+    }
+    arr = make_arr(f,&len);
+    if (arr == NULL)
+    {
+        return -1;
+    }
+    arr = sort_arr(len,arr,arr1);
+    for (int i = 0; i<len; i++)
+    {
+        fprintf(q,"%d",arr[i]);
+        fprintf(q," ");
+    }
+    free(arr);
+    free(arr1);
+    return 0;
+}
